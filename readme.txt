@@ -4,7 +4,7 @@ Tags: events, calendar, tabletop, tournaments, swiss pairings
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,9 @@ No — this is a wp-admin tool for whoever's running the tournament on the day. 
 Just pick a different option from the same dropdown — the previous result is undone (score and opponent history both) before the new one's applied, so it's safe to fix a mistake after the fact.
 
 == Changelog ==
+
+= 1.1.0 =
+* Added: public view auto-refreshes, shows earlier rounds and a winner banner when finished; CSV download of standings in wp-admin; tournament list columns.
 
 = 1.0.0 =
 * Initial release: ttrn_tournament CPT, Swiss pairing engine with Buchholz tie-break, wp-admin pairings/results tool, public standings shortcode.

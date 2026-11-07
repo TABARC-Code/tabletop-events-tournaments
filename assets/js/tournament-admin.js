@@ -34,7 +34,8 @@
 			playerListHtml( state.players, started ) +
 			generateButtonHtml( state ) +
 			roundsHtml( state ) +
-			standingsHtml( state.players );
+			standingsHtml( state.players ) +
+			( state.players.length ? '<p><button type="button" class="button ttrn-csv">Download standings (CSV)</button></p>' : '' );
 
 		bind( root, state );
 	}
@@ -149,7 +150,31 @@
 		);
 	}
 
+	function csvCell( v ) {
+		v = String( v == null ? '' : v );
+		// Neutralise spreadsheet formulas in names typed by anyone.
+		if ( /^[=+\-@\t\r]/.test( v ) ) v = "'" + v;
+		return '"' + v.replace( /"/g, '""' ) + '"';
+	}
+
+	function downloadCsv( state ) {
+		var rows = [ [ 'Rank', 'Player', 'Score', 'Buchholz', 'Byes', 'Dropped' ] ];
+		state.players.forEach( function ( p, i ) {
+			rows.push( [ i + 1, p.name, p.score, ( p.buchholz || 0 ).toFixed( 1 ), p.byes || 0, p.dropped ? 'yes' : '' ] );
+		} );
+		var blob = new Blob( [ rows.map( function ( r ) { return r.map( csvCell ).join( ',' ); } ).join( '\r\n' ) ], { type: 'text/csv' } );
+		var a = document.createElement( 'a' );
+		a.href = URL.createObjectURL( blob );
+		a.download = 'standings-' + TOURNAMENT_ID + '.csv';
+		document.body.appendChild( a );
+		a.click();
+		a.remove();
+	}
+
 	function bind( root, state ) {
+		var csvBtn = root.querySelector( '.ttrn-csv' );
+		if ( csvBtn ) csvBtn.addEventListener( 'click', function () { downloadCsv( state ); } );
+
 		var addForm = root.querySelector( '.ttrn-add-player-form' );
 		if ( addForm ) {
 			addForm.addEventListener( 'submit', function ( evt ) {

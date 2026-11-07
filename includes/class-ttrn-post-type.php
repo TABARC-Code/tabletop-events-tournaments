@@ -27,6 +27,8 @@ class TTRN_Post_Type {
 		add_action( 'init', array( $this, 'register_post_type' ) );
 		add_action( 'add_meta_boxes', array( $this, 'add_meta_box' ) );
 		add_action( 'save_post_' . TTRN_POST_TYPE, array( $this, 'save_meta' ), 10, 2 );
+		add_filter( 'manage_' . TTRN_POST_TYPE . '_posts_columns', array( $this, 'columns' ) );
+		add_action( 'manage_' . TTRN_POST_TYPE . '_posts_custom_column', array( $this, 'column_content' ), 10, 2 );
 	}
 
 	public function register_post_type() {
@@ -51,6 +53,33 @@ class TTRN_Post_Type {
 				'show_in_rest'        => false, // Vetted through /ttrn/v1/, not the default REST controller.
 			)
 		);
+	}
+
+	public function columns( $cols ) {
+		return array(
+			'cb'       => $cols['cb'],
+			'title'    => $cols['title'],
+			'event'    => __( 'Event', 'tabletop-events-tournaments' ),
+			'progress' => __( 'Round', 'tabletop-events-tournaments' ),
+			'players'  => __( 'Players', 'tabletop-events-tournaments' ),
+			'date'     => $cols['date'],
+		);
+	}
+
+	public function column_content( $col, $post_id ) {
+		switch ( $col ) {
+			case 'event':
+				$event_id = (int) get_post_meta( $post_id, '_ttrn_event_id', true );
+				echo $event_id ? esc_html( get_the_title( $event_id ) ) : '—';
+				break;
+			case 'progress':
+				printf( '%d / %d', (int) get_post_meta( $post_id, '_ttrn_current_round', true ), (int) get_post_meta( $post_id, '_ttrn_rounds_total', true ) );
+				break;
+			case 'players':
+				$players = json_decode( (string) get_post_meta( $post_id, '_ttrn_players', true ), true );
+				echo is_array( $players ) ? count( $players ) : 0;
+				break;
+		}
 	}
 
 	public function add_meta_box() {

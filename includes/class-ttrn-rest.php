@@ -123,6 +123,36 @@ class TTRN_Rest {
 		);
 	}
 
+	/**
+	 * Every round before the current one, newest first, so spectators
+	 * can look back at who played whom without asking the organiser.
+	 */
+	private function previous_rounds( array $rounds, $current_round, array $names ) {
+		$out = array();
+		for ( $i = $current_round - 2; $i >= 0; $i-- ) {
+			if ( isset( $rounds[ $i ] ) ) {
+				$out[] = array( 'round' => $i + 1, 'pairings' => $this->public_pairings( $rounds[ $i ], $names ) );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Done = the last planned round has been generated and every real
+	 * table in it has a result.
+	 */
+	private function is_finished( array $rounds, $current_round, $rounds_total ) {
+		if ( $current_round < 1 || $current_round < $rounds_total || empty( $rounds[ $current_round - 1 ] ) ) {
+			return false;
+		}
+		foreach ( $rounds[ $current_round - 1 ] as $table ) {
+			if ( null !== $table['player2'] && null === $table['result'] ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	private function public_standings( array $players ) {
 		$ranked = TTRN_Swiss::ranked( $players );
 		$out    = array();
@@ -181,6 +211,8 @@ class TTRN_Rest {
 				'currentPairings' => $current_round > 0 && isset( $rounds[ $current_round - 1 ] )
 					? $this->public_pairings( $rounds[ $current_round - 1 ], $names )
 					: array(),
+				'previousRounds' => $this->previous_rounds( $rounds, $current_round, $names ),
+				'finished'       => $this->is_finished( $rounds, $current_round, (int) get_post_meta( $tournament_id, '_ttrn_rounds_total', true ) ),
 			)
 		);
 	}

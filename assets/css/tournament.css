@@ -11,3 +11,8 @@
 .ttrn-table th { font-weight: 700; border-bottom: 2px solid #ddd; }
 
 .ttrn-empty { padding: 16px 0; color: #888; }
+
+.ttrn-final { color: #2e7d32; font-size: 18px; }
+.ttrn-stamp { font-size: 12px; color: #888; margin-top: 16px; }
+.ttrn-standings-root details { margin-bottom: 8px; }
+.ttrn-standings-root summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
